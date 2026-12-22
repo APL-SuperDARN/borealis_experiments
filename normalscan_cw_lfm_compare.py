@@ -8,8 +8,6 @@ slice and an LFM pulse-compressed normalscan slice, both with real-time
 ACF/XCF/ACFINT enabled for direct FitACF comparison.
 """
 
-from scipy.constants import speed_of_light
-
 import borealis_experiments.superdarn_common_fields as scf
 from utils import decimation_scheme as dm
 from utils.experiment_prototype import ExperimentPrototype
@@ -42,14 +40,15 @@ class NormalscanCWLFMCompare(ExperimentPrototype):
         freq = int(kwargs.get("freq", scf.COMMON_MODE_FREQ_1))
         lfm_pulse_len = int(kwargs.get("lfm_pulse_len", 500))
         range_sep = float(kwargs.get("range_sep", 15.0))
-        default_bw = speed_of_light / (2.0 * range_sep * 1.0e3)
+        # Nominal SuperDARN gate duration: 300 us for 45 km, 100 us for 15 km (c = 3e8 m/s nominal)
+        output_sample_rate = 3.0e5 / (2.0 * range_sep)
+        default_bw = output_sample_rate
         lfm_bandwidth_hz = float(kwargs.get("lfm_bandwidth_hz", default_bw))
         lfm_sweep = str(kwargs.get("lfm_sweep", "up")).lower()
         lfm_window = str(kwargs.get("lfm_window", "rect")).lower()
         default_num_ranges = 225 if range_sep <= 20.0 else scf.STD_NUM_RANGES
         num_ranges = int(kwargs.get("num_ranges", default_num_ranges))
 
-        output_sample_rate = speed_of_light / (2.0 * range_sep * 1.0e3)
         cw_pulse_len = int(round(1.0e6 / output_sample_rate))
         shared_scheme = dm.create_lfm_scheme(
             output_sample_rate=output_sample_rate,
